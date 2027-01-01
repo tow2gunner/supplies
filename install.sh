@@ -6,15 +6,22 @@ docker compose version >/dev/null
 command -v openssl >/dev/null
 mkdir -p secrets private backups
 chmod 700 secrets private backups
+# PostgreSQL makes database/ private to its own user, so a directory we cannot
+# read counts as an existing database.
+has_database() {
+  [ -d database ] || return 1
+  [ -r database ] && [ -x database ] || return 0
+  [ -n "$(ls -A database)" ]
+}
 if [ ! -f .env ]; then
-  if [ -e database/PG_VERSION ]; then
+  if has_database; then
     echo "Existing database detected. Restore the original .env first." >&2
     exit 1
   fi
   printf 'DB_PASSWORD=%s\nBIND_IP=%s\nHTTPS_PORT=%s\n' "$(openssl rand -hex 32)" "${BIND_IP:-127.0.0.1}" "${HTTPS_PORT:-8444}" > .env
 fi
 creds=secrets/def_creds.txt
-if [ ! -f "$creds" ] && [ ! -e database/PG_VERSION ]; then
+if [ ! -f "$creds" ] && ! has_database; then
   printf 'Username: admin\nPassword: %s\n' "$(openssl rand -hex 20)" > "$creds"
 fi
 chmod 600 .env
@@ -64,4 +71,9 @@ docker compose config -q
 docker compose up -d --build --wait db app backup
 docker compose exec -T app python -c 'from app import accounts,db; accounts.initialize(db)' < "${credsInput:-/dev/null}"
 docker compose up -d --no-deps --force-recreate https
-echo 'Supplies installed. See .env for the address and secrets/def_creds.txt for sign-in.'
+echo 'Supplies installed. See .env for the address.'
+if [ -f "$creds" ]; then
+  echo "First sign-in: $creds (only valid until that password is changed)."
+else
+  echo 'Sign in with your existing account.'
+fi
