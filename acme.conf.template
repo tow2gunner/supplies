@@ -1,0 +1,12 @@
+acme_issuer letsencrypt {
+ uri ${ACME_DIRECTORY};
+ state_path /var/lib/acme/state;
+ accept_terms_of_service;
+}
+# Answers Let's Encrypt challenges only. The application is never served here.
+server {
+ listen 80 default_server;
+ server_name _;
+ access_log off;
+ location / { return 404; }
+}

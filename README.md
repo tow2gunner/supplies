@@ -23,9 +23,49 @@ The installer saves these values in .env. For a later change, edit .env and reru
 ### HTTPS prompt
 
 1. Supply paths to a PEM certificate chain and its matching unencrypted PEM key. The installer copies them into private/.
-2. Or enter an FQDN such as supplies.example.com. The installer generates a self-signed certificate valid for 365 days for that hostname, localhost and 127.0.0.1. Clients must trust the certificate to avoid warnings. Configure DNS separately so the hostname resolves to the Docker host.
+2. Or enter an FQDN such as supplies.example.com. The installer generates a self-signed certificate valid for 365 days for that hostname, localhost and 127.0.0.1. Clients must trust the certificate to avoid warnings.
+3. Or get a free, publicly trusted [Let's Encrypt](https://letsencrypt.org/) certificate that renews automatically. See the requirements below.
 
-Reinstallation keeps the existing certificate. To renew, replace private/server.crt and private/server.key together and rerun the installer. Use a trusted certificate for public access.
+For options 1 and 2, configure DNS separately so the hostname resolves to the Docker host. Reinstallation keeps the existing certificate. To renew, replace private/server.crt and private/server.key together and rerun the installer.
+
+To change the certificate setup later, run `sh install.sh --https`.
+
+### Let's Encrypt
+
+Before choosing option 3 you need:
+
+- a hostname with a public DNS record pointing to your public IP address
+- TCP port 80 on that address reaching this host, both now and for every renewal. Behind a router, forward port 80.
+- Docker Compose 2.24.4 or later
+
+This does not work for localhost, for private-only names, or where the internet provider blocks port 80 or shares one address between customers. Use option 1 or 2 there.
+
+Port 80 only answers Let's Encrypt. The application stays on the HTTPS port, which does not need to be open to the internet. The hostname appears in public certificate logs.
+
+**Test first.** This requests a throwaway certificate from the Let's Encrypt staging service, which does not count against production limits. It works before or after installation and changes nothing:
+
+```sh
+sh test-letsencrypt.sh supplies.example.com
+```
+
+The installer runs the same test and only requests the real certificate if it passes. If the test fails, it prints the reason and keeps the current setup.
+
+If port 80 on this host is taken, use another port and forward public port 80 to it. Use the same value for the test and the installer, which saves it in .env:
+
+```sh
+HTTP_PORT=8080 sh test-letsencrypt.sh supplies.example.com
+HTTP_PORT=8080 sh install.sh --https
+```
+
+To repeat the test on an installation that already uses Let's Encrypt, free the port first. The application is unavailable meanwhile:
+
+```sh
+docker compose stop https
+sh test-letsencrypt.sh
+docker compose start https
+```
+
+nginx renews the certificate itself, without a restart. Renewal problems appear in `docker compose logs https`. The account key and certificate are kept in the acme Docker volume, which `docker compose down -v` deletes.
 
 ### First login
 

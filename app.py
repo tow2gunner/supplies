@@ -68,7 +68,7 @@ def packed(v):
     check(size!=1 and (not cases or size>=2),'Enter at least two units per case.')
     loose=float(v['qty'] or 0)
     check(loose>=0 and round(loose,6)==loose,'Invalid loose quantity')
-    v.update(caseSize=size,cases=cases,qty=number(cases*size+loose))
+    v.update(caseSize=size,cases=cases,qty=number(round(cases*size+loose,6)))
 
 def number(value):
     n=float(value)

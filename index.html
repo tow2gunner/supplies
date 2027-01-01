@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Supplies Â· Inventory</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Supplies · Inventory</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b1220;color:#ecf4ff;font:15px system-ui;color-scheme:dark}header,.line,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{padding:0 4%;border-bottom:1px solid #293f5b;gap:40px}strong{font-size:21px;letter-spacing:-.5px}span,.mint{color:#52daba}nav{gap:2px}button,input,select,textarea{font:inherit;border-radius:7px;padding:10px 13px;color:inherit;border:1px solid #344b68;background:#17263c;max-width:100%}button{cursor:pointer;font-weight:550;white-space:nowrap}button:hover{border-color:#52daba;color:#52daba}nav button{background:none;padding:20px 14px;border:0;border-bottom:3px solid transparent;border-radius:0;color:#bad0ec}.active{border-color:#ffd54a;color:#ffd54a}.primary,.primary:hover{background:#52daba;color:#081923;border-color:transparent}.danger,#error{color:#ffa895}main{width:92%;max-width:1400px;margin:32px auto}h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:-.8px}h2{font-size:19px}.space{flex:1}article,dialog{background:#142239;border:1px solid #293f5b;border-radius:13px;padding:20px;margin:18px 0}dialog{margin:auto;color:inherit;width:630px;max-width:95vw}dialog::backdrop{background:#020814bd}.grid,.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}.stats{grid-template-columns:repeat(4,1fr)}.stats b{display:block;font-size:30px;margin-top:6px}.stats article{margin-bottom:0}small,p,label,th{color:#9cb6d7}label{display:grid;gap:5px;font-size:14px;min-width:0}label>*{width:100%;color:white}form{display:grid;gap:17px}.wide{grid-column:1/-1}.scroll{overflow:auto;padding:0}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:14px 16px;border-bottom:1px solid #293f5b;white-space:nowrap}th{font-size:12px;text-transform:uppercase;letter-spacing:1px;background:#17263c}td button{font-size:13px;padding:7px 10px;margin:2px}td:last-child{text-align:right}td:first-child{text-align:left}small{display:block;margin-top:4px}#scan{flex:1;min-width:160px;background:#0b182b}input:focus,select:focus{outline:2px solid #52daba}#msg{color:#ffd54a;margin:10px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}a{color:#52daba}img{vertical-align:middle}#labelpic{width:100%}.empty{text-align:center;padding:54px 15px}.empty p{margin:10px auto 22px;max-width:460px}footer{margin-top:25px;font-size:12px;color:#90accf}summary{cursor:pointer}details{max-width:380px}
 @media(max-width:780px){header{gap:4px;padding-top:13px}nav{flex-wrap:nowrap;overflow:auto;width:100%}nav button{padding:13px 9px}.stats{grid-template-columns:1fr 1fr;gap:8px}.stats article{margin-top:6px;padding:12px}main{margin:18px auto}.grid{grid-template-columns:1fr}article{padding:14px}.scroll{padding:0}h1{font-size:24px}.line{gap:8px}}
@@ -7,8 +7,8 @@
 .pager{margin:12px 0;font-size:14px;gap:8px}.pager>*{padding:6px 9px}.branch button.branchname{background:none;border:none;padding:3px 0;font-size:16px;color:#52daba;white-space:normal;text-align:left}.site>.line .branchname{color:#ffd54a;font-size:19px}button:disabled{opacity:.45;cursor:default}@media(max-width:560px){.pager p{flex-basis:100%}.pager{gap:4px}.pager>*{padding:5px}}
 .labels input{width:76px;padding:7px}.labels th,.labels td{padding:6px;text-align:left}.labels th{position:sticky;top:0;z-index:1}#labelForm{gap:12px}#sheet .grid{margin-top:10px;grid-template-columns:1fr 1fr}#labelForm [hidden]{display:none}
 </style>
-<header><strong><span>â–¥</span> Supplies</strong><nav id=nav></nav></header>
-<main><div id=heading class=line></div><div id=stats></div><article id=reader><form class=line id=scanform><input autocomplete=off id=scan placeholder="Scan a location, UPC or internal barcode" aria-label=Barcode><button class=primary>Scan</button><button type=button onclick="findProduct()">No barcode? Find or add</button><select id=target aria-label="Receiving location"></select></form></article><p id=msg role=status></p><div id=tools class=line></div><div id=results></div><footer>Product data and images from <a href="https://world.openfoodfacts.org/" target=_blank>Open Food Facts</a> Â· ODbL / CC BY-SA Â· Verify details against the packaging.</footer></main>
+<header><strong><span>▥</span> Supplies</strong><nav id=nav></nav></header>
+<main><div id=heading class=line></div><div id=stats></div><article id=reader><form class=line id=scanform><input autocomplete=off id=scan placeholder="Scan a location, UPC or internal barcode" aria-label=Barcode><button class=primary>Scan</button><button type=button onclick="findProduct()">No barcode? Find or add</button><select id=target aria-label="Receiving location"></select></form></article><p id=msg role=status></p><div id=tools class=line></div><div id=results></div><footer>Product data and images from <a href="https://world.openfoodfacts.org/" target=_blank>Open Food Facts</a> · ODbL / CC BY-SA · Verify details against the packaging.</footer></main>
 <dialog id=modal></dialog>
 <script>
 const $=s=>document.getElementById(s), esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -70,7 +70,7 @@ function picker(id,caption,allowBoxes=true){
  build()
 }
 const opts=(pairs,value)=>pairs.map(([k,v])=>'<option value="'+esc(k)+'" '+(k===value?'selected':'')+'>'+esc(v)+'</option>').join('')
-const choices=(k,value,blank)=>opts([['',blank||'Selectâ€¦'],...entries(D[k]).map(([i,x])=>[i,k==='location'?loc(i):x.name]).sort((a,b)=>a[1].localeCompare(b[1],undefined,{numeric:true}))],value)
+const choices=(k,value,blank)=>opts([['',blank||'Select…'],...entries(D[k]).map(([i,x])=>[i,k==='location'?loc(i):x.name]).sort((a,b)=>a[1].localeCompare(b[1],undefined,{numeric:true}))],value)
 const btn=(t,fn,c='')=>'<button type=button class="'+c+'" onclick="'+fn+'">'+t+'</button>'
 const editBtn=(k,id,t='Edit',a='Change')=>btn(t,"edit('"+k+"','"+id+"','"+a+"')")
 const labelBtn=id=>btn('Label',"label('"+id+"')")
@@ -126,7 +126,7 @@ function draw(){
  (rep?'<select onchange="report=this.value;render()">'+opts(['On hand','By category','Expiring in 30 days','Expired','Missing expiration','Low stock','Out of stock','Inventory value','Nutrition'].map(x=>[x,x]),report)+'</select>':'')+
  (inv||rep?'<select onchange="site=this.value;render()">'+choices('site',site,'All sites')+'</select>':'')+
  (inv||rep||catalog?'<select onchange="type=this.value;render()">'+opts([['','All types'],['Food','Food'],['Supplies','Supplies']],type)+'</select>':'')+
- '<input class=space placeholder="Search recordsâ€¦" oninput="query=this.value.toLowerCase();render()">'
+ '<input class=space placeholder="Search records…" oninput="query=this.value.toLowerCase();render()">'
  render();if(inv||catalog)$('scan').focus()
 }
 let current=1,limit=Number(localStorage.getItem('suppliesRows'))||10,lastFilter='',printing=false
@@ -143,13 +143,13 @@ function render(){
  labelLots=[]
  let filter=JSON.stringify([page,admin,report,site,query,type])
  if(lastFilter!==filter){current=1;lastFilter=filter}
- let inv=page==='Inventory', rep=page==='Reports',rows=[],actions=[],summary='',lots=entries(D.lot).filter(([i,l])=>!site||D.location[l.location].site===site)
+ let inv=page==='Inventory', rep=page==='Reports',rows=[],actions=[],summary='',lots=entries(D.lot).filter(([i,l])=>!(inv||rep)||!site||D.location[l.location].site===site)
  const matches=x=>JSON.stringify(x).toLowerCase().includes(query)
  const add=(r,a='')=>{rows.push(r);actions.push(a)}
  const cat=p=>nameOf('category',p.category),unit=p=>nameOf('unit',p.unit)
  let products=entries(D.product).filter(([i,p])=>cat(p).startsWith(type))
  lots=lots.filter(([i,l])=>cat(D.product[l.product]).startsWith(type))
- $('stats').innerHTML=inv?'<div class=stats>'+[['Products in stock',new Set(lots.map(([,l])=>l.product)).size],['Stock lots',lots.length],['Expiring Â· 30 days',lots.filter(([,l])=>days(l)>=0&&days(l)<=30).length],['Expired',lots.filter(([,l])=>days(l)<0).length]].map(([k,v],i)=>'<article><p>'+k+'</p><b class="'+['mint','','active','danger'][i]+'">'+v+'</b></article>').join('')+'</div>':''
+ $('stats').innerHTML=inv?'<div class=stats>'+[['Products in stock',new Set(lots.map(([,l])=>l.product)).size],['Stock lots',lots.length],['Expiring · 30 days',lots.filter(([,l])=>days(l)>=0&&days(l)<=30).length],['Expired',lots.filter(([,l])=>days(l)<0).length]].map(([k,v],i)=>'<article><p>'+k+'</p><b class="'+['mint','','active','danger'][i]+'">'+v+'</b></article>').join('')+'</div>':''
  if(page==='Administration'&&admin==='location')return locationTree()
  if(page==='Containers'){
   headers=['Container','Barcode','Location','Lots']
@@ -181,10 +181,10 @@ function render(){
  if(group){let key=JSON.stringify([cat(p),unit(p)]);groups.set(key,(groups.get(key)||0)+l.qty);continue}
  if(value){if(l.cost==='')missing++;else total+=l.qty*l.cost}
  if(inv)labelLots.push({...l,id:i})
- add([p.name,storage(l),quantityText(l,p),l.expires||'â€”',i,...(inv?[]:[cat(p),p.upc,l.purchased,l.made,l.batch,...(value?[l.cost===''?'Unknown':(l.qty*l.cost).toFixed(2)]:nutrition?[p.serving,p.calories,p.nutrition]:[])])],
+ add([p.name,storage(l),quantityText(l,p),l.expires||'—',i,...(inv?[]:[cat(p),p.upc,l.purchased,l.made,l.batch,...(value?[l.cost===''?'Unknown':(l.qty*l.cost).toFixed(2)]:nutrition?[p.serving,p.calories,p.nutrition]:[])])],
  inv?editBtn('lot',i,'Use','Consume')+editBtn('lot',i,'Move','Move')+editBtn('lot',i)+labelBtn(i):'')}
  for(let [k,n] of groups)add([...JSON.parse(k),+n.toFixed(6)])
- if(value)summary='Known value '+total.toFixed(2)+' Â· '+missing+' lots without a cost'
+ if(value)summary='Known value '+total.toFixed(2)+' · '+missing+' lots without a cost'
  }
  csv=rows
  let count=rows.length,pagesCount=Math.max(1,Math.ceil(count/limit))
@@ -222,7 +222,7 @@ function show(html){
 $('modal').onclose=()=>$('scan').focus()
 function label(i){
  let l=D.lot[i],title=l?D.product[l.product].name:D.product[i]?.name||loc(i)
- show('<h2>'+esc(title)+'</h2><p>'+esc(l?[l.batch,l.expires].filter(Boolean).join(' Â· '):'')+'</p><img id=labelpic src="/label/'+i+'"><div class=line><a download="'+i+'.png" href="/label/'+i+'">Download PNG</a>'+(l?btn('Product labels',"exportLabels(D.lot['"+i+"'])"):'')+btn('Print','print()')+btn('Close',"$('modal').close()")+'</div>')
+ show('<h2>'+esc(title)+'</h2><p>'+esc(l?[l.batch,l.expires].filter(Boolean).join(' · '):'')+'</p><img id=labelpic src="/label/'+i+'"><div class=line><a download="'+i+'.png" href="/label/'+i+'">Download PNG</a>'+(l?btn('Product labels',"exportLabels(D.lot['"+i+"'])"):'')+btn('Print','print()')+btn('Close',"$('modal').close()")+'</div>')
 }
 const cleanName=x=>String(x||'').normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
 function productMatches(text){
@@ -384,7 +384,7 @@ function edit(kind,id='',action='Add',initial={}){
  function select(k,n,val=v[k]){html+='<label>'+n+'<select required name="'+k+'">'+choices(k,val)+'</select></label>'}
  if(stock){
  if(add){select('product','Product');html+=btn('Find or add product','findProduct()')}
- else html+='<p class=wide>'+esc(D.product[v.product].name)+' Â· '+v.qty+' '+esc(nameOf('unit',D.product[v.product].unit))+' Â· '+esc(loc(v.location))+'</p>'
+ else html+='<p class=wide>'+esc(D.product[v.product].name)+' · '+v.qty+' '+esc(nameOf('unit',D.product[v.product].unit))+' · '+esc(loc(v.location))+'</p>'
  if(add||action==='Move')html+='<div id=picker class="wide grid"></div>'
  html+=input('qty','Loose units',0,'number','step="0.000001" min=0 required autofocus')+
  input('cases','Sealed cases (CS)',0,'number','min=0 step=1 required')+
@@ -458,7 +458,7 @@ function edit(kind,id='',action='Add',initial={}){
  if(stock&&values.location)target=values.location
  if(kind==='location'&&add&&page!=='Administration')target=result.id
  $('modal').close();await refresh()
- notice(a+' saved Â· '+result.id)
+ notice(a+' saved · '+result.id)
  if(prod&&add&&(page==='Inventory'||initial.receiving))receive(result.id)
  }catch(e){$('error').textContent=e.message}
  }
@@ -467,8 +467,8 @@ function edit(kind,id='',action='Add',initial={}){
 }
 async function lookup(){
  let form=$('editor'),f=form.elements,code=f.upc.value.trim(),status=$('lookupStatus')
- if(!/^\d{8,14}$/.test(code)){status.textContent='Enter an 8â€“14 digit barcode.';return}
- status.textContent='Checking Open Food Factsâ€¦'
+ if(!/^\d{8,14}$/.test(code)){status.textContent='Enter an 8–14 digit barcode.';return}
+ status.textContent='Checking Open Food Facts…'
  try{
  let data=await api('lookup/'+code)
  if(form!==$('editor')||code!==f.upc.value.trim())return
