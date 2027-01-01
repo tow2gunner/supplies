@@ -34,7 +34,7 @@ accounts.register(app,db)
 
 @app.get('/')
 def home():
-    return send_file('index.html')
+    return send_file('index.html' if g.stage=='ready' else 'signin.html')
 
 @app.get('/state')
 def state():
@@ -53,7 +53,9 @@ def check(ok,msg='Invalid entry'):
         abort(400,msg)
 
 @app.errorhandler(400)
+@app.errorhandler(401)
 @app.errorhandler(409)
+@app.errorhandler(429)
 def invalid(e):
     return e.description,e.code,{'Content-Type':'text/plain'}
 
@@ -68,7 +70,7 @@ def packed(v):
     check(size!=1 and (not cases or size>=2),'Enter at least two units per case.')
     loose=float(v['qty'] or 0)
     check(loose>=0 and round(loose,6)==loose,'Invalid loose quantity')
-    v.update(caseSize=size,cases=cases,qty=number(cases*size+loose))
+    v.update(caseSize=size,cases=cases,qty=number(round(cases*size+loose,6)))
 
 def number(value):
     n=float(value)

@@ -42,7 +42,24 @@ Password: replace-with-your-own-random-password
 
 Usernames permit 1–64 letters, digits, dots, hyphens or underscores. Passwords require 12–128 characters. Use a password manager. Change the first password in **Administration → Users**, then remove the bootstrap file. The database holds password hashes. Editing the bootstrap file does not reset accounts. There is no shared default password.
 
-**Administrators** can add accounts, remove other accounts, and reset passwords. **Inventory users** can change their own passwords. Both roles share full inventory, report, site and catalog access. Role separation applies to account management. HTTP Basic authentication is cached by the browser. Use a private window on shared devices and close it when finished.
+**Administrators** can add accounts, remove other accounts, and reset passwords. **Inventory users** can change their own passwords. Both roles share full inventory, report, site and catalog access. Role separation applies to account management.
+
+Sign out on shared devices. Sessions also end after 12 hours without activity, or after 7 days. Changing a password signs out that user's other devices. Five wrong passwords or codes block further attempts for 15 minutes.
+
+### Two-step sign-in
+
+Each user can add a second step using any authenticator app (TOTP). Open **Administration → Users → Two-step sign-in** (**My password** for inventory users), then scan the QR code or type the setup key into the app. Save the ten recovery codes. Each one works once if the authenticator is lost.
+
+Administrators can require two-step sign-in for everyone, and can reset it for another user. If the only administrator is locked out, run one of these on the Docker host:
+
+```sh
+docker compose exec app python accounts.py unlock USERNAME       # clear failed attempts
+docker compose exec app python accounts.py reset-totp USERNAME   # also turn off two-step sign-in
+```
+
+Codes depend on the time, so keep the Docker host's clock accurate.
+
+Authenticator secrets are encrypted with TOTP_KEY from .env, which is not part of database backups. Keep a copy of .env somewhere safe, separate from the backups. Without the original key, authenticator codes stop working, but recovery codes and reset-totp still do.
 
 ### First inventory
 
@@ -61,7 +78,7 @@ docker compose logs --tail 50 app https
 docker compose exec -T db pg_dump -U postgres -Fc > backups/manual.dump
 ```
 
-The backup service writes daily PostgreSQL dumps under backups/ and prunes dumps older than 30 days. Copy important backups off the host. Dumps contain accounts, inventory, images and history. Keep the credentials and certificates separately. Restore into a separate empty deployment first and verify before switching over.
+The backup service writes daily PostgreSQL dumps under backups/ and prunes dumps older than 30 days. Copy important backups off the host. Dumps contain accounts (hashed passwords and encrypted authenticator secrets), inventory, images and history. Keep the credentials and certificates separately. Restore into a separate empty deployment first and verify before switching over.
 
 This project uses Flask, Gunicorn, PostgreSQL, nginx and Docker Compose. Product data from [Open Food Facts](https://world.openfoodfacts.org/) is subject to its database and image licenses.
 

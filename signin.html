@@ -1,0 +1,146 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Supplies · Sign in</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#0b1220;color:#ecf4ff;font:15px system-ui;color-scheme:dark}
+main{width:100%;max-width:440px;background:#142239;border:1px solid #293f5b;border-radius:13px;padding:26px}
+.brand{font-size:21px;font-weight:700;margin-bottom:20px}.brand span{color:#52daba}
+h1{font-size:22px;margin:0 0 12px}p{color:#9cb6d7;margin:0 0 14px;line-height:1.45}
+form,section{display:grid;gap:15px}form p,section p{margin:0}
+label{display:grid;gap:5px;font-size:14px;color:#9cb6d7}
+button,input{font:inherit;border-radius:7px;padding:11px 13px;color:#ecf4ff;border:1px solid #344b68;background:#17263c;width:100%}
+button{cursor:pointer;font-weight:550}button:hover{border-color:#52daba;color:#52daba}
+.primary,.primary:hover{background:#52daba;color:#081923;border-color:transparent}button:disabled{opacity:.5;cursor:default}
+input:focus,button:focus-visible{outline:2px solid #52daba}
+.row{display:flex;gap:10px}.error{color:#ffa895;min-height:1.3em}
+#qr{display:block;width:230px;max-width:100%;margin:auto;border-radius:8px;background:#fff}
+code{display:block;font:16px ui-monospace,monospace;letter-spacing:1px;overflow-wrap:anywhere;background:#0b182b;border:1px solid #344b68;border-radius:7px;padding:12px;color:#ecf4ff;user-select:all}
+#codes{display:grid;grid-template-columns:1fr 1fr;gap:6px;user-select:text;font-size:13px;letter-spacing:0}a{color:#52daba}b{color:#ecf4ff}
+@media(max-width:430px){#codes{grid-template-columns:1fr}}
+</style>
+<main>
+<div class=brand><span>▥</span> Supplies</div>
+<form id=login hidden><h1>Sign in</h1>
+<label>Username<input name=username required maxlength=64 autocomplete=username autocapitalize=none spellcheck=false></label>
+<label>Password<input name=password type=password required maxlength=128 autocomplete=current-password></label>
+<p class=error role=alert></p><button class=primary>Sign in</button></form>
+
+<form id=code hidden><h1>Enter your code</h1>
+<p>Enter the 6-digit code from your authenticator app, or one of your recovery codes.</p>
+<label>Code<input name=code required maxlength=24 autocomplete=one-time-code autocapitalize=none spellcheck=false></label>
+<p class=error role=alert></p><button class=primary>Continue</button><button type=button data-do=logout>Start over</button></form>
+
+<form id=start hidden><h1>Set up two-step sign-in</h1>
+<p id=why></p>
+<label>Your password<input name=password type=password required maxlength=128 autocomplete=current-password></label>
+<p class=error role=alert></p><button class=primary>Continue</button>
+<button type=button data-do=leave class=leave></button></form>
+
+<form id=enable hidden><h1>Add Supplies to your app</h1>
+<p>Scan this QR code with your authenticator app.</p>
+<img id=qr alt="QR code for your authenticator app">
+<p>Can't scan it? Enter this setup key in the app instead. Choose <b>time-based</b> if it asks.</p>
+<code id=key></code>
+<div class=row><button type=button data-copy=key>Copy key</button></div>
+<label>Then enter the 6-digit code the app shows<input name=code required inputmode=numeric maxlength=7 autocomplete=one-time-code></label>
+<p class=error role=alert></p><button class=primary>Turn on</button>
+<button type=button data-do=leave class=leave></button></form>
+
+<section id=recovery hidden><h1>Save your recovery codes</h1>
+<p>Each code works once if you lose your authenticator. <b>They won't be shown again.</b> Keep them somewhere other than your phone.</p>
+<code id=codes></code>
+<div class=row><button type=button data-copy=codes>Copy</button><button type=button data-do=download>Download</button></div>
+<button type=button class=primary data-do=finish>I've saved them</button></section>
+
+<form id=manage hidden><h1>Two-step sign-in is on</h1>
+<p id=left></p>
+<p>To make a change, confirm your password and a code from your app.</p>
+<label>Your password<input name=password type=password required maxlength=128 autocomplete=current-password></label>
+<label>Code<input name=code required maxlength=24 autocomplete=one-time-code></label>
+<p class=error role=alert></p>
+<button value=recovery>Get new recovery codes</button><button value=disable id=disable>Turn off two-step sign-in</button>
+<button type=button data-do=leave class=leave></button></form>
+<p id=problem class=error role=alert hidden></p>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const screens=['login','code','start','enable','recovery','manage']
+let state={}
+async function api(path,data){
+ let r
+ try{r=await fetch('/'+path,data?{method:'POST',headers:{'Content-Type':'application/json','X-Supplies':'1'},body:JSON.stringify(data)}:{cache:'no-store'})}
+ catch{throw Error('Cannot reach the server. Try again.')}
+ if(r.status===401){location.reload();return new Promise(()=>{})}
+ if(r.status===503)throw Error('Too many requests. Wait a moment and try again.')
+ if(!r.ok)throw Error(r.status>=500?'Service unavailable. Try again.':await r.text())
+ return r.json()
+}
+function show(id){
+ for(const s of screens)$(s).hidden=s!==id
+ const el=$(id)
+ if(el.reset){el.reset();el.querySelector('.error').textContent='';el.querySelector('input').focus()}
+}
+async function load(){
+ state=await api('session')
+ if(state.stage==='login'||state.stage==='code')return show(state.stage)
+ // The same address serves the inventory once sign-in is complete.
+ if(state.stage==='ready'&&location.pathname!=='/security')return location.reload()
+ document.querySelectorAll('.leave').forEach(b=>b.textContent=state.stage==='setup'?'Sign out':'Back to inventory')
+ if(state.totp){
+  $('left').textContent=state.recoveryLeft+' of 10 recovery codes left.'
+  $('disable').hidden=state.required
+  return show('manage')
+ }
+ $('why').textContent=(state.stage==='setup'?'An administrator requires a second step for every account. ':'')+'Besides your password, you will enter a code from an authenticator app on your phone or computer.'
+ show('start')
+}
+function onSubmit(id,run){
+ const form=$(id),error=form.querySelector('.error')
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  const buttons=form.querySelectorAll('button'),value=e.submitter?.value
+  error.textContent='';buttons.forEach(b=>b.disabled=true)
+  try{await run(Object.fromEntries(new FormData(form)),value)}
+  catch(err){error.textContent=err.message;if(form.elements.code){form.elements.code.value='';form.elements.code.focus()}}
+  finally{buttons.forEach(b=>b.disabled=false)}
+ }
+}
+function showCodes(list){
+ $('codes').replaceChildren(...list.map(c=>{const s=document.createElement('span');s.textContent=c;return s}))
+ show('recovery')
+}
+const copied={key:()=>$('key').textContent.replaceAll(' ',''),codes:()=>[...$('codes').children].map(x=>x.textContent).join('\n')}
+onSubmit('login',async v=>{await api('login',v);await load()})
+onSubmit('code',async v=>{await api('login/code',v);await load()})
+onSubmit('start',async v=>{
+ const d=await api('totp/setup',v)
+ show('enable')
+ $('qr').src=d.qr
+ $('key').textContent=d.key.match(/.{1,4}/g).join(' ')
+})
+onSubmit('enable',async v=>showCodes((await api('totp/enable',v)).recovery))
+onSubmit('manage',async(v,action)=>{
+ if(action==='disable'){await api('totp/disable',v);return load()}
+ showCodes((await api('totp/recovery',v)).recovery)
+})
+const actions={
+ logout:async()=>{await api('logout',{});location.href='/'},
+ leave:()=>state.stage==='setup'?actions.logout():location.href='/',
+ finish:()=>location.href='/',
+ download:()=>{
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob(['Supplies recovery codes\nEach code works once.\n\n'+copied.codes()+'\n'],{type:'text/plain'}))
+  a.download='supplies-recovery-codes.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ }
+}
+document.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>Promise.resolve(actions[b.dataset.do]()).catch(problem))
+document.querySelectorAll('[data-copy]').forEach(b=>{
+ const text=b.textContent
+ b.onclick=async()=>{
+  try{await navigator.clipboard.writeText(copied[b.dataset.copy]());b.textContent='Copied'}
+  catch{b.textContent='Select the text and copy it'}
+  setTimeout(()=>b.textContent=text,2000)
+ }
+})
+function problem(e){$('problem').hidden=false;$('problem').textContent=e.message}
+load().catch(problem)
+</script></html>
